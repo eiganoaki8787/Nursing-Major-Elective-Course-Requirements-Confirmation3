@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>選択科目 履修状況</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            /* ▼▼▼ CSSのエラーを修正 ▼▼▼ */
+            -webkit-print-color-adjust: exact !important;
+            color-adjust: exact !important;
+        }
+        .container {
+            max-width: 800px;
+        }
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 1rem;
+        }
+        .status-box {
+            border-radius: .375rem;
+            color: white;
+            padding: 1rem;
+        }
+        .status-ok { background-color: #00896C; }
+        .status-ng { background-color: #dc3545; }
+
+        @media print {
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container my-5">
+        <div class="text-center mb-4 no-print">
+            <p>ブラウザの印刷機能が起動します。「送信先」または「プリンター」で「PDFとして保存」を選択できます。</p>
+            <button class="btn btn-primary" onclick="window.print()">再度印刷する</button>
+            <button class="btn btn-secondary" onclick="window.close()">閉じる</button>
+        </div>
+
+        <div id="print-content">
+            <div class="header-info mb-4">
+                <div>
+                    <h1 class="h3">選択科目 履修状況</h1>
+                    <p class="text-muted mb-0" id="print-date"></p>
+                </div>
+                <div class="text-end">
+                    <p class="mb-0" id="student-id"></p>
+                    <p class="mb-0 fs-5" id="student-name"></p>
+                </div>
+            </div>
+
+            <h2 class="h5 mt-5 mb-3">選択科目リスト</h2>
+            <table class="table table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>科目名</th>
+                        <th class="text-center">単位数</th>
+                    </tr>
+                </thead>
+                <tbody id="subjects-table-body">
+                </tbody>
+            </table>
+
+            <div class="row mt-5">
+                <div class="col-6">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">取得見込み単位数</h5>
+                            <p id="total-credits" class="display-4 fw-bold"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div id="status-box" class="status-box h-100">
+                        <div class="text-center">
+                            <h5 class="card-title">判定</h5>
+                            <p id="status-text" class="display-6 fw-bold"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const printDataString = sessionStorage.getItem('printData');
+            if (!printDataString) {
+                document.body.innerHTML = '<div class="alert alert-danger">表示するデータがありません。メインページからやり直してください。</div>';
+                return;
+            }
+
+            const printData = JSON.parse(printDataString);
+
+            document.getElementById('print-date').textContent = `印刷日: ${new Date().toLocaleDateString()}`;
+            document.getElementById('student-id').textContent = printData.studentId;
+            document.getElementById('student-name').textContent = printData.studentName;
+
+            const tableBody = document.getElementById('subjects-table-body');
+            if (printData.selectedSubjects && printData.selectedSubjects.length > 0) {
+                printData.selectedSubjects.forEach(subject => {
+                    const row = tableBody.insertRow();
+                    row.innerHTML = `<td>${subject.name}</td><td class="text-center">${subject.credits}</td>`;
+                });
+            } else {
+                const row = tableBody.insertRow();
+                row.innerHTML = `<td colspan="2" class="text-center text-muted">選択された科目はありません</td>`;
+            }
+
+            document.getElementById('total-credits').textContent = printData.totalCredits;
+            document.getElementById('status-text').textContent = printData.status;
+            
+            const statusBox = document.getElementById('status-box');
+            if (printData.status === '正常') {
+                statusBox.classList.add('status-ok');
+            } else {
+                statusBox.classList.add('status-ng');
+            }
+
+            window.print();
+        });
+    </script>
+</body>
+</html>

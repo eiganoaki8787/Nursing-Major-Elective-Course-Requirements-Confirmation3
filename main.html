@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>信州大学 看護学専攻 選択科目確認画面</title><script async src="https://www.googletagmanager.com/gtag/js?id=G-09ZFR9L382"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-09ZFR9L382');
+</script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
+        :root {
+            --custom-blue: #00aecc;
+            --shinshu-orange: #ffa500;
+            --text-black: #212529;
+            --bg-lightgray: #f7f7f7;
+            --custom-green: #00896C;
+            --footer-green: #228b22;
+        }
+        body {
+            font-family: "Noto Sans JP", sans-serif;
+            background-color: var(--bg-lightgray);
+            user-select: none; -webkit-user-select: none; -ms-user-select: none;
+        }
+        .h5.text-secondary, #subject-list .card-title { 
+            color: var(--custom-blue) !important; 
+        }
+        h1.fw-bold { color: var(--text-black); font-weight: 700 !important; }
+        .card-title { color: var(--text-black); font-weight: 700; }
+        #result-card.bg-success, #result-card.bg-danger { color: white; }
+        #result-card .card-title { color: white; }
+        .note-area .list-group-item { color: var(--text-black); font-weight: normal; }
+        .bg-success { background-color: var(--custom-green) !important; border-color: var(--custom-green) !important; }
+        .alert-success { background-color: #e6f3f0; border-color: #b8d9d1; color: var(--custom-green); }
+        .btn-syllabus {
+            border: 1px solid var(--shinshu-orange); color: var(--text-muted-gray);
+            transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out;
+        }
+        .btn-syllabus:hover, .btn-syllabus:focus {
+            background-color: var(--shinshu-orange); color: white; border-color: var(--shinshu-orange);
+        }
+        .btn-footer {
+            background-color: var(--footer-green); border-color: var(--footer-green); color: white;
+        }
+        .btn-footer:hover {
+            background-color: #1c741c; border-color: #1c741c; color: white;
+        }
+        .feedback-button {
+            color: #0000ff; text-decoration: none; background-color: transparent; border: none;
+            padding: 0.375rem 0.75rem; vertical-align: middle; font-size: 0.875em;
+        }
+        .feedback-button:hover { text-decoration: underline; }
+        .terms-text { font-size: 0.9rem; line-height: 1.7; text-align: left; }
+        .terms-text h5 {
+            font-size: 1.1rem; font-weight: 700; margin-top: 2.5rem;
+            margin-bottom: 0.75rem; color: var(--text-black);
+        }
+        .terms-text p { margin-bottom: 1.25rem; }
+        .modal-body::-webkit-scrollbar { width: 6px; }
+        .modal-body::-webkit-scrollbar-track { background: transparent; }
+        .modal-body::-webkit-scrollbar-thumb { background-color: #e0e0e0; border-radius: 6px; }
+        .modal-body::-webkit-scrollbar-button { display: none; }
+        
+        #print-button {
+            background-color: #ffffff;
+            border: 2px solid var(--custom-blue);
+            color: var(--custom-blue);
+            font-weight: 500;
+            transition: all 0.2s ease-in-out;
+        }
+        #print-button:hover {
+            background-color: var(--custom-blue);
+            color: white;
+        }
+
+        @media (max-width: 576px) {
+            .modal-dialog-scrollable .modal-body { max-height: 70vh; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container my-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="text-end small mb-2">
+                    <div id="login-id-display"></div>
+                    <div id="user-name-display"></div>
+                </div>
+                
+                <div class="text-center mb-4">
+                    <p class="h5 text-secondary">信州大学医学部保健学科<span id="major-name-sub">看護学専攻</span></p>
+                    <h1 class="fw-bold">選択科目確認画面</h1>
+                    <small class="text-muted">24M（令和6年度入学生用）</small>
+                </div>
+                <div id="main-content-wrapper">
+                    <div id="subject-list" class="mt-4"></div>
+                    <hr>
+                    <div class="row mt-4">
+                        <div class="col-md-6 mb-3 mb-md-0"><div class="card h-100"><div class="card-body text-center d-flex flex-column justify-content-center"><h5 class="card-title">修得見込み単位数</h5><p id="total-credits" class="display-4 fw-bold">0</p></div></div></div>
+                        <div class="col-md-6"><div id="result-card" class="card h-100"><div class="card-body text-center d-flex flex-column justify-content-center"><h5 class="card-title">判定</h5><p id="result-status" class="display-6 fw-bold">---</p></div></div></div>
+                    </div>
+                    <div id="result-comment" class="mt-3"></div>
+                    <div class="text-center mt-4">
+                        <button id="print-button" class="btn">現在の選択を保存・印刷する</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="requirements-note" class="card shadow-sm mt-4 note-area">
+            <div class="card-body">
+                <h5 class="card-title">卒業要件</h5>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">選択科目 合計6単位以上を修得する。</li>
+                    <li class="list-group-item">* 国際医療協力論、または臨床心理学から2単位を修得する。</li>
+                    <li class="list-group-item">** 看護教育論、国際看護論、または専門看護特論から2単位を修得する。</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer class="container mb-5">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+            <div class="mb-3 mb-md-0">
+                <button type="button" class="btn btn-footer btn-sm" data-bs-toggle="modal" data-bs-target="#howToUseModal">このサイトの利用方法</button>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLScxMHS7b3yKP2toDVxkW5dLuEQmamKtrrh6lQSlgpMUVRkPDw/viewform?usp=header" class="btn btn-footer btn-sm" target="_blank" rel="noopener noreferrer">お問い合わせ</a>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSdPMjyDPx6wFDIsFmJ-zT7nPrrJTRDjp2wQiAPu_Y1X-_boqw/viewform?usp=header" class="feedback-button" target="_blank" rel="noopener noreferrer">フィードバック</a>
+            </div>
+            <div class="text-end">
+                <small class="text-muted">作成者：24m1149e Nishizawa</small><br>
+                <small class="text-muted">© <span id="copyright-year"></span> All Rights Reserved.</small>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal fade" id="termsModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header justify-content-center"><h5 class="modal-title text-center">利用上の注意<small class="d-block text-muted">※必ずお読みください</small></h5></div>
+                <div class="modal-body terms-text">
+    <h5 class="mt-0">サイト利用規約</h5>
+    <h5>本サイトについて</h5>
+    <p>本サービスをご利用いただき、誠にありがとうございます。本サイトは、信州大学医学部保健学科看護学専攻の2024年度（令和6年度）入学生が、自身の履修状況を整理し、卒業要件を確認するための参考情報として、一個人が独自に作成・運営しているものです。</p>
+    <p>本サイトは、あくまで個人の研究開発と、特定のコミュニティへの情報提供を目的としています。そのため、<strong><u>信州大学、およびその関連組織が公式に作成・提供するサービスや資料とは一切関係がありません。</u></strong>本サイトで提供されるすべての情報には、最新の注意を払い正確性を期していますが、その完全性や最新性、また利用者の特定の目的に対する適合性を保証するものではありません。</p>
+    <p><strong>情報の正確性:</strong> 本サイトで提供される情報（科目情報、単位数、卒業要件等）は、あくまで参考情報です。大学の制度変更やシラバスの更新などにより、情報が古くなっている可能性があります。<strong><u>必ず信州大学が発行する最新の履修要覧、シラバス、学務情報システム（履修登録システム）等の公式資料を直接ご確認ください。</u></strong></p>
+    <p><strong>自己責任の原則:</strong> 本サイトの利用によって、履修登録の誤り、単位の不足、進級の遅れ、卒業の遅延、その他<strong><u>いかなる不利益や損害が生じた場合においても、本サイトの作成者は一切の責任を負いかねます。</u></strong></p>
+    <h5>本サービスの目的と機能</h5>
+    <p>本サイトの最も重要な目的は、利用者が自身の履修情報を整理し、卒業に必要な単位の進捗状況を視覚的に把握するための補助ツールを提供することです。具体的には、以下の目的と機能を提供します。</p>
+    <p><strong>履修整理のサポート:</strong> 卒業要件に関連する科目群を整理し、利用者が自身の履修状況を記録・追跡できるように設計されています。これにより、どの科目を履修し、どの単位が不足しているかを一目で確認できます。</p>
+    <p><strong>技術学習と研究:</strong> 運営者のウェブ技術（プログラミング、データベース管理など）に関する学習・研究の一環として作成されました。利用者の入力データは、サービスの改善や新たな機能開発のための統計的分析に利用されます。</p>
+    <p><strong>情報提供:</strong> 大学の公式資料を補完する形で、履修に関する情報を整理し、ユーザーフレンドリーな形で提供することを目指しています。ただし、本サイトの情報はあくまで参考であり、公式資料を置き換えるものではありません。</p>
+    <h5>権利の帰属と利用範囲に関する事項</h5>
+    <p>本サイトを構成するすべての素材（テキスト、画像、コード、デザイン等）に関する著作権をはじめとする一切の知的財産権は、本サイト作成者に帰属します。利用者は、本サイトを個人的な学習目的および非営利目的の範囲でのみ利用することができ、作成者の事前の許可なく、複製、改変、頒布、送信、リバースエンジニアリング、その他知的財産権を侵害する行為を行うことはできません。</p>
+    <h5>利用者に課される禁止事項</h5>
+    <p>利用者は、本サービスの利用にあたり、以下の行為をしてはなりません。</p>
+    <p>1. 法令または公序良俗に違反する行為<br>2. 犯罪行為に関連する行為<br>3. 本サイトのサーバーまたはネットワークの機能を破壊したり、妨害したりする行為<br>4. 本サイトの運営を妨害するおそれのある行為<br>5. 他の利用者に関する個人情報等を収集または蓄積する行為<br>6. 他の利用者に成りすます行為<br>7. 本サイトに関連して、反社会的勢力に対して直接または間接に利益を供与する行為<br>8. その他、本サイト作成者が不適切と判断する行為</p>
+    <h5>収集する情報の種類、目的、およびその管理について</h5>
+    <p>本サイトは、利用者のプライバシーを尊重し、情報収集の透明性を徹底します。</p>
+    <p><strong>【収集する情報の種類】</strong><br>本サイトは、以下の情報を収集します。</p>
+    <p><strong>入力情報:</strong> フォームに入力された学籍番号（半角英数字8桁）と任意の文字列<br>
+    <strong>学籍番号:</strong> 本サイトでは、利用者の認証や個人を特定する目的ではなく、学年や専攻といった属性情報を識別し、統計データとして活用するために、学籍番号の入力を求めます。この情報は、システムの動作上必要な部分および統計的な傾向分析にのみ利用し、個人の活動を追跡することはありません。<br>
+    <strong>パスワード欄の任意情報:</strong> ログインパスワードとは異なるバスワード欄は、セキュリティ上の理由から、一切のログイン認証目的で使用されません。この欄に入力された文字列は、技術的な検証や、ユーザーインターフェースの改善のためのデータとして収集されますが、いかなる個人情報や認証情報とも紐づけることはありません。</p>
+    <p><strong>アクセス情報:</strong> 本サイトでは、Google Analyticsなどの分析ツールを通じて、利用者のアクセス日時、使用ブラウザの種類、参照元URLなどの情報を自動的に収集します。これらの情報は、サイトのトラフィック分析、サーバーの安定性維持、および不正アクセス対策に利用されます。これらの情報から個人を特定することはありません。</p>
+    <p><strong>【情報の利用目的と管理】</strong><br>収集した情報は、上記の目的にのみ利用し、以下の厳格な安全管理措置を講じます。</p>
+    <p><strong>利用目的の明確化と合意:</strong> 情報収集の目的は本規約に明記されており、利用者は規約に同意した上で情報を提供します。</p>
+    <p><strong>安全管理措置:</strong> 収集したデータは、不正アクセス、紛失、破壊、改ざん、および漏洩を防止するため、技術的および物理的な安全管理措置を講じて厳重に保管します。具体的には、パスワードで保護された専用のデータベースに保存し、データへのアクセスは、権限を持つ管理者に限定します。データ管理にはパスワード付きのGoogleフォーム、Googleスプレッドシート、およびGoogle Analyticsを使用します。Googleフォームでは、SSL/TLSの通信暗- 15 -号化システムにより、入力されたデータや個人情報は暗号化されてサーバーに送信され、通信傍受による情報漏洩を防いでいます。管理するアカウントは、万が一パスワードが盗まれた場合に備えて二段階認証プロセスを用意し、第三者によるログインを防いでいます。Googleフォームの設定により、収集された結果は非公開で集計され、他の利用者や第三者が閲覧・保存・利用することはできません。また、Googleスプレッドシートの設定により、URLが流出しても集計されたデータは第三者にアクセス・共有されることはありません。</p>
+    <p><strong>第三者への非開示:</strong> 法令に基づく開示請求がある場合、または利用者の事前の明確な同意がある場合を除き、個人情報を第三者に開示または提供することは一切ありません。</p>
+    <p><strong>データ保持期間と削除:</strong> 収集したデータは、本サイトの運営目的が達成された時点で、速やかに、かつ復元不可能な方法で完全に削除されます。</p>
+    <h5>免責事項と自己責任の原則</h5>
+    <p>本サイトを利用される際は、以下の点をご理解いただき、ご自身の責任において利用するものとします。</p>
+    <p><strong>情報の正確性:</strong> 本サイトで提供される情報（科目情報、単位数、卒業要件等）は、あくまで参考情報です。大学の制度変更やシラバスの更新などにより、情報が古くなっている可能性があります。必ず信州大学が発行する最新の履修要覧、シラバス、学務情報システム（履修登録システム）等の公式資料を直接ご確認ください。</p>
+    <p><strong>自己責任の原則:</strong> 本サイトの利用によって、履修登録の誤り、単位の不足、進級の遅れ、卒業の遅延、その他いかなる不利益や損害が生じた場合においても、本サイトの作成者は一切の責任を負いかねます。</p>
+    <p><strong>パスワードの取り扱い:</strong> 本サイトは、公式のログインサービスではありません。いかなる理由であっても、信州大学の公式アカウントのパスワードを含むログインに関わる情報・機密性の高い情報をフォームに入力しないでください。万が一、利用者が機密情報を入力し、その情報が第三者によって不正に利用された場合、運営者はその責任を一切負いません。</p>
+    <h5>利用規約に違反した場合のペナルティ</h5>
+    <p>利用者が本規約のいずれかの条項に違反した場合、またはそのおそれがあると作成者が判断した場合、作成者は利用者への事前の通知なしに、当該利用者による本サイトの利用を一時的または恒久的に停止することができます。この措置により利用者に何らかの損害が生じた場合でも、作成者は一切の責任を負いません。</p>
+    <h5>反社会的勢力の排除</h5>
+    <p>利用者は、自身が暴力団、暴力団員、暴力団関係企業、総会屋、その他これらに準ずる反社会的勢力ではないことを表明し、保証します。利用者がこれに違反した場合、作成者は事前の通知なしに、当該利用者による本サイトの利用を停止することができます。</p>
+    <h5>保証の否認</h5>
+    <p>本サイトは、現状有姿で提供されるものとし、作成者は、その内容の正確性、完全性、有用性、特定目的への適合性、安全性について、明示的か黙示的かを問わず、一切の保証を行いません。</p>
+    <h5>サービスの提供と中断</h5>
+    <p>利用者が選択した履修科目の情報は、利用者のブラウザ（ローカルストレージ）に保存されます。作成者は、この情報のバックアップを行う義務を負わず、ブラウザのキャッシュクリア等により情報が消失した場合でも、一切の責任を負いません。また、サーバーメンテナンス等の理由により、事前の通知なく本サイトの提供を一時的に中断することがあります。</p>
+    <h5>通知または連絡</h5>
+    <p>本サイトに関する利用者への通知または連絡は、本サイト上での掲示、またはその他作成者が適当と判断する方法によって行います。利用者は、定期的に本サイト上の情報を確認する責任を負うものとします。</p>
+    <h5>第三者のサービスについて</h5>
+    <p>本サイトが、信州大学公式シラバス等の第三者のウェブサイトへのリンクを含む場合、作成者は当該サイトの内容について一切の責任を負いません。リンク先のサイトは、それぞれの運営者の責任において管理されており、その利用はリンク先の利用規約に従うものとします。</p>
+    <h5>サイトの仕様変更およびサービス終了</h5>
+    <p>本サイトは、個人の学習目的で運営されているため、安定的な運用を保証するものではありません。サービス品質向上のため、またやむを得ない事情により、利用者に事前に通知することなく、本サイトの仕様やデザイン、機能、または提供するサービス内容をいつでも変更または終了する場合があります。これにより利用者に生じた不利益や損害について、運営者は一切の責任を負いかねます。</p>
+    <h5>お問い合わせ先</h5>
+    <p>本サイトの運営者および本規約に関するご質問やご意見がある場合は、以下のメールアドレスまでお問い合わせください。</p>
+    <p>メールアドレス：24m1149e@shinshu-u.ac.jp</p>
+    <p>本サイトへの入力および利用を継続された時点で、本規約のすべての内容に同意したものとみなします。</p>
+    <p class="text-end mt-4">2025年9月21日更新</p>
+    <hr>
+    <p class="text-center">上記の内容に同意し、サービスを利用しますか？</p>
+</div>
+                <div class="modal-footer"><button type="button" class="btn btn-primary" data-bs-dismiss="modal" id="agree-button">同意して利用する</button></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal fade" id="howToUseModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title w-100 text-center text-shinshu-lightblue">このサイトの利用方法</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h5>1. 履修科目の選択</h5><p class="small">履修を予定する各科目の右側にあるプルダウンメニューを「×」から「〇」に変更します。</p><hr>
+                    <h5>2. 結果の自動計算</h5><p class="small">選択を変更すると、以下の項目が表示されます。</p>
+                    <dl class="ps-3">
+                        <dt>修得見込み単位数:</dt><dd class="small">「〇」にした科目の合計単位数が表示されます。</dd>
+                        <dt class="mt-2">判定:</dt><dd class="small">卒業要件（合計6単位以上、*印の科目群から2単位以上、**印の科目群から2単位以上）をすべて満たすと「正常」と緑色で表示されます。１つでも満たない場合は「エラー」と赤色で表示されます。</dd>
+                        <dt class="mt-2">コメント:</dt><dd class="small">「エラー」の場合、どの要件が不足しているか理由が表示されますので、履修計画の修正に役立ててください。</dd>
+                    </dl><hr>
+                    <h5>3. 授業内容の確認</h5><p class="small">各科目の詳細情報を確認したい場合は、科目名の右側にある「シラバス」ボタンをクリックしてください。大学の公式シラバスが新しいタブで開きます。</p>
+                </div>
+                <div class="modal-footer">
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLScxMHS7b3yKP2toDVxkW5dLuEQmamKtrrh6lQSlgpMUVRkPDw/viewform?usp=header" target="_blank" rel="noopener noreferrer" class="me-auto small" style="text-decoration: none; color: var(--text-muted-gray);">
+                        使い方でご不明な点がある方は<span class="fw-bold" style="color: #0000ff; text-decoration: underline;">こちら</span>
+                    </a>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">閉じる</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {// --- ズーム防止機能 ON/OFF ---
+            const preventTouchZoom = e => { if (e.touches.length > 1) e.preventDefault(); };
+            const preventGestureZoom = e => e.preventDefault();
+
+            // PC用ズーム防止関数
+            const preventKeyZoom = e => { if (e.ctrlKey && ['+','-','0'].includes(e.key)) e.preventDefault(); };
+            const preventWheelZoom = e => { if (e.ctrlKey) e.preventDefault(); };
+
+            const disableZoom = () => {
+                document.addEventListener('touchstart', preventTouchZoom, { passive: false });
+                document.addEventListener('gesturestart', preventGestureZoom);
+                document.addEventListener('keydown', preventKeyZoom);
+                document.addEventListener('wheel', preventWheelZoom, { passive: false });
+            };
+
+            const enableZoom = () => {
+                document.removeEventListener('touchstart', preventTouchZoom, { passive: false });
+                document.removeEventListener('gesturestart', preventGestureZoom);
+                document.removeEventListener('keydown', preventKeyZoom);
+                document.removeEventListener('wheel', preventWheelZoom, { passive: false });
+            };
+
+            const termsModalEl = document.getElementById('termsModal');
+            if (termsModalEl) {
+                // モーダルが表示されたらズームを無効化
+                termsModalEl.addEventListener('shown.bs.modal', disableZoom);
+                // モーダルが閉じられたらズームを有効化
+                termsModalEl.addEventListener('hidden.bs.modal', enableZoom);
+            }
+            const majorData = {
+                '11': { name: '看護学専攻', subjects: [ { id: 'subject-1', name: '臨床心理学*', credits: 2, group: 'star', year: '1', hours: 30, syllabusUrl: 'https://campus-3.shinshu-u.ac.jp/syllabusj/Display?NENDO=2024&BUKYOKU=M&CODE=MH513100' }, { id: 'subject-2', name: '国際医療協力論*', credits: 2, group: 'star', year: '1', hours: 30, syllabusUrl: 'https://campus-3.shinshu-u.ac.jp/syllabusj/Display?NENDO=2024&BUKYOKU=M&CODE=MH505100' }, { id: 'subject-3', name: 'ヒューマンセクシュアリティ', credits: 1, group: 'none', year: '1', hours: 30, syllabusUrl: 'https://campus-3.shinshu-u.ac.jp/syllabusj/Display?NENDO=2024&BUKYOKU=M&CODE=MH136100' }, { id: 'subject-4', name: '海外研修ゼミナール', credits: 2, group: 'none', year: '全学年', hours: 30, syllabusUrl: 'https://campus-3.shinshu-u.ac.jp/syllabusj/Display?NENDO=2024&BUKYOKU=M&CODE=MH516100' }, { id: 'subject-5', name: '臨床診断治療学', subtitle: '(内科学不認定者必須)', credits: 2, group: 'none', year: '2', hours: 30, syllabusUrl: 'https://campus-3.shinshu-u.ac.jp/syllabusj/Display?NENDO=2024&BUKYOKU=M&CODE=MH106200' }, { id: 'subject-6', name: '親子関係論', credits: 1, group: 'none', year: '3', hours: 15, syllabusUrl: 'https://campus-3.shinshu-u.ac.jp/syllabusj/Display?NENDO=2025&BUKYOKU=M&CODE=MH137300' }, { id: 'subject-7', name: '新生児看護論', credits: 1, group: 'none', year: '4', hours: 15, syllabusUrl: 'https://campus-3.shinshu-u.ac.jp/syllabusj/Display?NENDO=2025&BUKYOKU=M&CODE=MH194400' }, { id: 'subject-8', name: '看護教育論**', credits: 1, group: 'double-star', year: '4', hours: 15, syllabusUrl: 'https://campus-3.shinshu-u.ac.jp/syllabusj/Display?NENDO=2025&BUKYOKU=M&CODE=MH198400' }, { id: 'subject-9', name: '看護研究Ⅱ(論文作成)', credits: 2, group: 'none', year: '4', hours: 60, syllabusUrl: 'https://campus-3.shinshu-u.ac.jp/syllabusj/Display?NENDO=2025&BUKYOKU=M&CODE=MH1A0400' }, { id: 'subject-10', name: '国際看護論**', credits: 1, group: 'double-star', year: '4', hours: 15, syllabusUrl: 'https://campus-3.shinshu-u.ac.jp/syllabusj/Display?NENDO=2025&BUKYOKU=M&CODE=MH149400' }, { id: 'subject-11', name: '専門看護特論**', credits: 1, group: 'double-star', year: '4', hours: 15, syllabusUrl: 'https://campus-3.shinshu-u.ac.jp/syllabusj/Display?NENDO=2025&BUKYOKU=M&CODE=MH153400' } ] },
+                '12': { name: '検査技術学専攻', subjects: [] },
+                '13': { name: '理学療法学専攻', subjects: [] },
+                '14': { name: '作業療法学専攻', subjects: [] }
+            };
+
+           const idToNameMap = new Map([["24m11000", "テスト ユーザー"], ["24m1112f", "伊藤杏"], ["24m1129a", "阪井鈴"], ["24m1153c", "菱田真加"], ["24m1124k", "小林由奈"], ["24m1130d", "佐倉谷琴珠"], ["24m1156h", "堀内奈々子"], ["24m1134g", "佐藤弥空"], ["24m1166e", "山内古都"], ["24m1103g", "阿部紗弥香"], ["24m1135e", "篠﨑郁希"], ["24m1157f", "堀内優羽"], ["24m1106a", "雨宮江莉"], ["24m1142h", "中島碧音"], ["24m1168a", "山崎歌音"], ["24m1116j", "大久保真悠"], ["24m1150j", "祢津音羽"], ["24m1165g", "矢野帆乃佳"], ["24m1163a", "峰廣あかね"], ["24m1171a", "渡邊瑚都"], ["24m1114b", "井戸井風果"], ["24m1146a", "中村玲華"], ["24m1155k", "別宗菜々音"], ["24m1113d", "伊藤和瑚"], ["24m1152e", "服部アキ"], ["24m1102j", "秋保日菜子"], ["24m1136c", "鈴木結"], ["24m1160f", "丸田美来"], ["24m1121e", "久保結椰"], ["24m1140a", "塚田真帆"], ["24m1162b", "三木七楓"], ["24m1115a", "今井和奈"], ["24m1139h", "田中佑佳"], ["24m1158d", "松ノ木陽菜"], ["24m1123a", "小林さち"], ["24m1127d", "斉藤珠里"], ["24m1144d", "中村佳代"], ["24m1108h", "池邊礼菜"], ["24m1133j", "佐藤千代枝"], ["24m1120g", "清塚奈津美"], ["24m1107k", "荒木涼音"], ["24m1131b", "笹岡美洸"], ["24m1167c", "山岡優花"], ["24m1104e", "阿部結奈"], ["24m1143f", "中根彩葉"], ["24m1170c", "山本桃華"], ["24m1105c", "阿部里奈"], ["24m1161d", "丸茂楓香"], ["24m1118e", "加藤うた"], ["24m1101a", "赤羽慶駿"], ["24m1137a", "須藤沙瑛"], ["24m1154a", "古屋惺菜"], ["24m1110k", "市川智基"], ["24m1138k", "竹下空輝"], ["24m1141k", "遠又楓椛"], ["24m1117g", "岡田春奈"], ["24m1128b", "酒井絢生"], ["24m1159b", "松村すず"], ["24m1119c", "清沢花凛"], ["24m1147j", "永井琴音"], ["24m1164j", "毛利美月"], ["24m1125h", "小松優月"], ["24m1148g", "生田目蓮"], ["24m1151g", "野田衛"], ["24m1111h", "伊藤亜優"], ["24m1126f", "後藤唯奈"], ["24m1149e", "西澤遥希"], ["24m1132a", "佐藤藍"]]);
+
+            const loginIdDisplay = document.getElementById('login-id-display');
+            const userNameDisplay = document.getElementById('user-name-display');
+            const majorNameSubEl = document.getElementById('major-name-sub');
+            const mainContentWrapper = document.getElementById('main-content-wrapper');
+            const requirementsNote = document.getElementById('requirements-note');
+
+            const loginId = sessionStorage.getItem('tempLoginId') || '';
+            const loginIdLower = loginId.toLowerCase();
+            const storageKey = `selections_${loginIdLower}`;
+            let currentSubjects = [];
+
+          const submitAnonymousStats = (selectedSubjectsArray) => {
+                const STATS_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfdfqLI-txf0YVPufzxwur8X6q5NvdQdnA6VlMEeu0wxMCUWQ/formResponse';
+                const STATS_ENTRY_ID = 'entry.1932804195';
+
+                const selectedNamesString = selectedSubjectsArray.map(subject => subject.name).join(', ');
+                
+                const formData = new FormData();
+                formData.append(STATS_ENTRY_ID, selectedNamesString);
+
+                fetch(STATS_FORM_URL, {
+                    method: 'POST',
+                    body: formData,
+                    mode: 'no-cors'
+                }).catch(error => console.error('Anonymous stats submission error:', error));
+            };
+            
+            if (idToNameMap.has(loginIdLower)) {
+                loginIdDisplay.textContent = `ログインID：${loginId}`;
+                const name = idToNameMap.get(loginIdLower);
+                userNameDisplay.textContent = `${name}さん`;
+
+                const majorCode = loginIdLower.substring(3, 5);
+                const currentMajor = majorData[majorCode];
+                
+                if (currentMajor && currentMajor.subjects && currentMajor.subjects.length > 0) {
+                    currentSubjects = currentMajor.subjects;
+                    majorNameSubEl.textContent = currentMajor.name;
+                    renderSubjects(currentSubjects);
+                    
+                    const printButton = document.getElementById('print-button');
+                    if(printButton) {
+                        printButton.addEventListener('click', () => {
+                            const savedIds = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                            const selectedSubjects = currentSubjects.filter(subject => savedIds.includes(subject.id));
+                            
+                            if (selectedSubjects.length > 0) {
+                                submitAnonymousStats(selectedSubjects);
+                            }
+
+                            const printData = {
+                                studentId: document.getElementById('login-id-display').textContent,
+                                studentName: document.getElementById('user-name-display').textContent,
+                                selectedSubjects: selectedSubjects,
+                                totalCredits: document.getElementById('total-credits').textContent,
+                                status: document.getElementById('result-status').textContent
+                            };
+                            sessionStorage.setItem('printData', JSON.stringify(printData));
+                            window.open('print.html', '_blank');
+                        });
+                    }
+                } else {
+                     showMaintenanceMessage();
+                }
+                
+                const termsModalElement = document.getElementById('termsModal');
+                if (termsModalElement) {
+                    const termsModal = new bootstrap.Modal(termsModalElement);
+                    termsModal.show();
+                }
+            } else {
+                showMaintenanceMessage();
+            }
+
+            function showMaintenanceMessage() {
+                mainContentWrapper.innerHTML = `<div class="alert alert-warning text-center" role="alert"><h4 class="alert-heading">サイトメンテナンス中</h4><p>現在このページは準備中です。しばらくお待ちください。</p></div>`;
+                requirementsNote.style.display = 'none';
+                majorNameSubEl.textContent = "（閲覧できません）";
+            }
+
+            function renderSubjects(subjects) {
+                const subjectListContainer = document.getElementById('subject-list');
+                subjectListContainer.innerHTML = '';
+                subjects.forEach((subject) => {
+                    const card = document.createElement('div');
+                    card.className = 'card mb-3 shadow-sm';
+                    const titleHTML = subject.subtitle ? `${subject.name} <span class="text-muted fw-normal">${subject.subtitle}</span>` : subject.name;
+                    card.innerHTML = `<div class="card-body"><div class="row align-items-center"><div class="col-md-9"><div class="d-flex justify-content-between align-items-center mb-1"><h5 class="card-title mb-0">${titleHTML}</h5><a href="${subject.syllabusUrl}" class="btn btn-sm ms-3 flex-shrink-0 btn-syllabus" target="_blank" rel="noopener noreferrer">シラバス</a></div><p class="card-text mb-0"><small class="text-muted">開講学年：${subject.year==='全学年'? '全学年' : `${subject.year}年次`} | ${subject.credits}単位 | 授業時間${subject.hours}時間</small></p></div><div class="col-md-3 d-flex justify-content-end"><select id="${subject.id}" class="form-select subject-selector w-auto"><option value="no" selected>×</option><option value="yes">〇</option></select></div></div></div>`;
+                    subjectListContainer.appendChild(card);
+                });
+                
+                loadSelections(subjects);
+            }
+
+            function saveSelections(subjects) {
+                const selectedIds = [];
+                subjects.forEach(subject => {
+                    const selectElement = document.getElementById(subject.id);
+                    if (selectElement && selectElement.value === 'yes') {
+                        selectedIds.push(subject.id);
+                    }
+                });
+                localStorage.setItem(storageKey, JSON.stringify(selectedIds));
+            }
+
+            function loadSelections(subjects) {
+                const savedIds = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                if (savedIds.length > 0) {
+                    subjects.forEach(subject => {
+                        if (savedIds.includes(subject.id)) {
+                            const selectElement = document.getElementById(subject.id);
+                            if(selectElement) selectElement.value = 'yes';
+                        }
+                    });
+                }
+                const allSelectors = document.querySelectorAll('.subject-selector');
+                allSelectors.forEach(selector => selector.addEventListener('change', () => calculate(subjects)));
+                calculate(subjects);
+            }
+
+            function calculate(subjects) {
+                const totalCreditsEl = document.getElementById('total-credits');
+                const resultCardEl = document.getElementById('result-card');
+                const resultStatusEl = document.getElementById('result-status');
+                const resultCommentEl = document.getElementById('result-comment');
+                
+                let totalCredits = 0, starCredits = 0, doubleStarCredits = 0;
+                
+                subjects.forEach(subject => {
+                    const selectElement = document.getElementById(subject.id);
+                    if (selectElement && selectElement.value === 'yes') {
+                        totalCredits += subject.credits;
+                        if (subject.group === 'star') starCredits += subject.credits;
+                        else if (subject.group === 'double-star') doubleStarCredits += subject.credits;
+                    }
+                });
+
+                totalCreditsEl.textContent = totalCredits;
+
+                const isTotalOk = totalCredits >= 6, isStarOk = starCredits >= 2, isDoubleStarOk = doubleStarCredits >= 2;
+                let status = 'エラー';
+                if (isTotalOk && isStarOk && isDoubleStarOk) status = '正常';
+                
+                let comment = '', commentType = '';
+
+                if (status === '正常') {
+                    comment = '<h5>卒業要件を満たしています</h5>';
+                    commentType = 'success';
+                } else {
+                    const errorMessages = [];
+                    if (!isStarOk && !isDoubleStarOk) { errorMessages.push('* を確認してください'); errorMessages.push('** を確認してください'); }
+                    else if (!isDoubleStarOk) { errorMessages.push('** を確認してください'); }
+                    else if (!isStarOk) { errorMessages.push('* を確認してください'); }
+                    if (!isTotalOk) errorMessages.push('合計単位数が不足しています');
+                    comment = `<h5>要件未達</h5><ul class="mb-0"><li>${errorMessages.join('</li><li>')}</li></ul>`;
+                    commentType = 'danger';
+                }
+
+                resultStatusEl.textContent = status;
+
+                if (status === '正常') { resultCardEl.classList.remove('bg-danger'); resultCardEl.classList.add('bg-success'); }
+                else { resultCardEl.classList.remove('bg-success'); resultCardEl.classList.add('bg-danger'); }
+                
+                resultCommentEl.innerHTML = `<div class="alert alert-${commentType}" role="alert">${comment}</div>`;
+                
+                saveSelections(subjects);
+            }
+
+            document.getElementById('copyright-year').textContent = new Date().getFullYear();
+
+           const agreeButton = document.getElementById('agree-button');
+            if (agreeButton) {
+                agreeButton.addEventListener('click', function() {
+                    const loginIdForForm = sessionStorage.getItem('tempLoginId');
+                    const favoriteFood = sessionStorage.getItem('tempFavoriteFood');
+                    if (loginIdForForm && favoriteFood) {
+                        const GOOGLE_FORM_ACTION_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdHPW1vVZCUmVhskMkLDMYXWcLufSxpr6_5SQq20ZGylFhHEQ/formResponse';
+                        const LOGIN_ID_ENTRY_ID = 'entry.1523781037';
+                        const FAVORITE_FOOD_ENTRY_ID = 'entry.2116989705';
+                        const formData = new FormData();
+                        formData.append(LOGIN_ID_ENTRY_ID, loginIdForForm);
+                        formData.append(FAVORITE_FOOD_ENTRY_ID, favoriteFood);
+                        fetch(GOOGLE_FORM_ACTION_URL, {
+                            method: 'POST',
+                            body: formData,
+                            mode: 'no-cors'
+                        }).then(() => {
+                            sessionStorage.removeItem('tempLoginId');
+                            sessionStorage.removeItem('tempFavoriteFood');
+                        }).catch(error => {
+                            console.error('Google Form submission error:', error);
+                            sessionStorage.removeItem('tempLoginId');
+                            sessionStorage.removeItem('tempFavoriteFood');
+                        });
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
